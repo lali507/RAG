@@ -33,21 +33,17 @@ class Index:
 
 
 def rrf(rankings: list[list[int]], k: int = 60) -> list[int]:
-    """TODO (step 3): Reciprocal Rank Fusion.
-
-    `rankings` is a list of ranked lists of chunk indexes, best first.
-    A chunk gets 1 / (k + rank) from every list it appears in (rank starts at 1),
-    and the scores are summed. Return all chunk indexes, sorted by score, best first.
-    """
-    raise NotImplementedError("step 3: write rrf")
+    """Reciprocal Rank Fusion: combine ranked lists by place, not by score."""
+    scores: dict[int, float] = {}
+    for ranking in rankings:
+        for rank, i in enumerate(ranking, start=1):
+            scores[i] = scores.get(i, 0.0) + 1 / (k + rank)
+    return sorted(scores, key=scores.get, reverse=True)
 
 
 def is_current(chunk: Chunk) -> bool:
-    """TODO (step 4): False for chunks from documents that were replaced by a newer version.
-
-    Look at the metadata of the documents in data/ and decide which field tells you that.
-    """
-    raise NotImplementedError("step 4: write is_current")
+    """False for chunks from documents that were replaced by a newer version."""
+    return chunk.meta.get("status") != "superseded"
 
 
 def search(index: Index, query: str, mode: str = "vector", top_k: int = 5,
